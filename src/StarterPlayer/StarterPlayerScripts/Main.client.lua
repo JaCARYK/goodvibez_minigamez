@@ -11,13 +11,16 @@ local Controllers = script.Parent:WaitForChild("Controllers")
 local HUDController = require(Controllers:WaitForChild("HUDController"))
 local WeaponController = require(Controllers:WaitForChild("WeaponController"))
 local MatchController = require(Controllers:WaitForChild("MatchController"))
+local BotHuntController = require(Controllers:WaitForChild("BotHuntController"))
 
 local hud = HUDController.new()
 local weapon = WeaponController.new(hud)
 local match = MatchController.new(weapon, hud)
+local botHunt = BotHuntController.new()
 
 weapon:start()
 match:start()
+botHunt:start()
 
 -- Ensure hub banner is visible right at boot.
 print("[TOUCHGRASS] Client up.")

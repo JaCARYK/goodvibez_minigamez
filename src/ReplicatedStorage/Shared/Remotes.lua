@@ -18,6 +18,9 @@ local EVENT_NAMES = {
 	"PromptShow", -- server -> all: prompt payload
 	"PromptVote", -- client -> server: (promptId, optionIndex)
 	"PromptResolve", -- server -> all: (promptId, winningIndex, wasGood)
+	-- Bot Hunt
+	"BotHuntEvent", -- server -> client: phase / challenge / reveal envelopes
+	"BotHuntAction", -- client -> server: pick / vote envelopes
 	-- General client signals
 	"RequestRespawn", -- client -> server (post-knockout)
 }

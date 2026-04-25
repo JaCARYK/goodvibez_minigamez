@@ -100,7 +100,7 @@ function CombatService:_handleFire(player: Player, originPos: Vector3, direction
 	if hitInstance then
 		local model = hitInstance:FindFirstAncestorOfClass("Model")
 		local hum = model and (model:FindFirstChildOfClass("Humanoid") :: Humanoid?)
-		if hum and hum.Health > 0 then
+		if hum and hum.Health > 0 and model and not model:GetAttribute("Invulnerable") then
 			local hitPlayer = Players:GetPlayerFromCharacter(model)
 			local sameTeam = false
 			if hitPlayer and self._teams[player] and self._teams[hitPlayer] then
@@ -112,6 +112,9 @@ function CombatService:_handleFire(player: Player, originPos: Vector3, direction
 				self:_applyKnockback(model, dir.Unit)
 				if hitPlayer then
 					Remotes.event("DamageDealt"):FireClient(player, hitPlayer.Name, hitPlayer.UserId)
+				else
+					-- NPC kill — hit feedback for the shooter regardless.
+					Remotes.event("DamageDealt"):FireClient(player, model.Name, 0)
 				end
 			end
 		end

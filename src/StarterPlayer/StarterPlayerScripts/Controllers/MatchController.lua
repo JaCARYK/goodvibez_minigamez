@@ -246,6 +246,142 @@ function MatchController:_buildUI()
 	self.lbList = lbList
 	self.lbEntries = {} :: { TextLabel }
 
+	-- ===== BLOCK PARTY HUD (FRIEND health, waypoint progress, boost flag) =====
+	local bpHUD = Instance.new("Frame")
+	bpHUD.AnchorPoint = Vector2.new(0.5, 0)
+	bpHUD.Position = UDim2.fromScale(0.5, 0.16)
+	bpHUD.Size = UDim2.fromScale(0.45, 0.07)
+	bpHUD.BackgroundColor3 = Color3.fromRGB(20, 18, 32)
+	bpHUD.BackgroundTransparency = 0.2
+	bpHUD.BorderSizePixel = 0
+	bpHUD.Visible = false
+	bpHUD.ZIndex = 11
+	bpHUD.Parent = matchHUD
+	local bpCorner = Instance.new("UICorner")
+	bpCorner.CornerRadius = UDim.new(0, 8)
+	bpCorner.Parent = bpHUD
+	local bpStroke = Instance.new("UIStroke")
+	bpStroke.Color = Color3.fromRGB(255, 130, 200)
+	bpStroke.Thickness = 2
+	bpStroke.Parent = bpHUD
+
+	local friendHpFrame = Instance.new("Frame")
+	friendHpFrame.AnchorPoint = Vector2.new(0, 0.5)
+	friendHpFrame.Position = UDim2.fromScale(0.04, 0.5)
+	friendHpFrame.Size = UDim2.fromScale(0.55, 0.55)
+	friendHpFrame.BackgroundColor3 = Color3.fromRGB(40, 30, 60)
+	friendHpFrame.BorderSizePixel = 0
+	friendHpFrame.ZIndex = 12
+	friendHpFrame.Parent = bpHUD
+	local fhfCorner = Instance.new("UICorner")
+	fhfCorner.CornerRadius = UDim.new(1, 0)
+	fhfCorner.Parent = friendHpFrame
+
+	local friendHpFill = Instance.new("Frame")
+	friendHpFill.Size = UDim2.fromScale(1, 1)
+	friendHpFill.BackgroundColor3 = Color3.fromRGB(255, 130, 200)
+	friendHpFill.BorderSizePixel = 0
+	friendHpFill.ZIndex = 13
+	friendHpFill.Parent = friendHpFrame
+	local fhfFillCorner = Instance.new("UICorner")
+	fhfFillCorner.CornerRadius = UDim.new(1, 0)
+	fhfFillCorner.Parent = friendHpFill
+
+	local friendHpLabel = Instance.new("TextLabel")
+	friendHpLabel.BackgroundTransparency = 1
+	friendHpLabel.Size = UDim2.fromScale(1, 1)
+	friendHpLabel.Text = "FRIEND HP"
+	friendHpLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+	friendHpLabel.TextScaled = true
+	friendHpLabel.Font = Enum.Font.LuckiestGuy
+	friendHpLabel.TextStrokeTransparency = 0
+	friendHpLabel.ZIndex = 14
+	friendHpLabel.Parent = friendHpFrame
+
+	local progressLabel = Instance.new("TextLabel")
+	progressLabel.AnchorPoint = Vector2.new(1, 0.5)
+	progressLabel.Position = UDim2.fromScale(0.96, 0.5)
+	progressLabel.Size = UDim2.fromScale(0.35, 0.6)
+	progressLabel.BackgroundTransparency = 1
+	progressLabel.Text = "0/0"
+	progressLabel.TextColor3 = Color3.fromRGB(255, 220, 80)
+	progressLabel.TextScaled = true
+	progressLabel.Font = Enum.Font.LuckiestGuy
+	progressLabel.TextStrokeTransparency = 0
+	progressLabel.TextXAlignment = Enum.TextXAlignment.Right
+	progressLabel.ZIndex = 12
+	progressLabel.Parent = bpHUD
+
+	self.bpHUD = bpHUD
+	self.friendHpFill = friendHpFill
+	self.friendHpLabel = friendHpLabel
+	self.bpProgressLabel = progressLabel
+
+	-- ===== PROMPT BANNER (Block Party voting) =====
+	local promptFrame = Instance.new("Frame")
+	promptFrame.AnchorPoint = Vector2.new(0.5, 0)
+	promptFrame.Position = UDim2.fromScale(0.5, 0.28)
+	promptFrame.Size = UDim2.fromScale(0.7, 0.32)
+	promptFrame.BackgroundColor3 = Color3.fromRGB(20, 18, 32)
+	promptFrame.BackgroundTransparency = 0.1
+	promptFrame.BorderSizePixel = 0
+	promptFrame.Visible = false
+	promptFrame.ZIndex = 14
+	promptFrame.Parent = gui
+	local pfCorner = Instance.new("UICorner")
+	pfCorner.CornerRadius = UDim.new(0, 14)
+	pfCorner.Parent = promptFrame
+	local pfStroke = Instance.new("UIStroke")
+	pfStroke.Color = Color3.fromRGB(255, 220, 80)
+	pfStroke.Thickness = 3
+	pfStroke.Parent = promptFrame
+
+	local promptHeader = Instance.new("TextLabel")
+	promptHeader.AnchorPoint = Vector2.new(0.5, 0)
+	promptHeader.BackgroundTransparency = 1
+	promptHeader.Position = UDim2.fromScale(0.5, 0.04)
+	promptHeader.Size = UDim2.fromScale(0.9, 0.12)
+	promptHeader.Text = "VOTE NOW · STAND ON A PAD"
+	promptHeader.TextColor3 = Color3.fromRGB(255, 220, 80)
+	promptHeader.TextScaled = true
+	promptHeader.Font = Enum.Font.LuckiestGuy
+	promptHeader.ZIndex = 15
+	promptHeader.Parent = promptFrame
+
+	local promptQuestion = Instance.new("TextLabel")
+	promptQuestion.AnchorPoint = Vector2.new(0.5, 0)
+	promptQuestion.BackgroundTransparency = 1
+	promptQuestion.Position = UDim2.fromScale(0.5, 0.18)
+	promptQuestion.Size = UDim2.fromScale(0.92, 0.18)
+	promptQuestion.Text = ""
+	promptQuestion.TextColor3 = Color3.fromRGB(255, 255, 255)
+	promptQuestion.TextScaled = true
+	promptQuestion.TextWrapped = true
+	promptQuestion.Font = Enum.Font.GothamBold
+	promptQuestion.ZIndex = 15
+	promptQuestion.Parent = promptFrame
+
+	local optionsContainer = Instance.new("Frame")
+	optionsContainer.AnchorPoint = Vector2.new(0.5, 1)
+	optionsContainer.Position = UDim2.fromScale(0.5, 0.95)
+	optionsContainer.Size = UDim2.fromScale(0.95, 0.55)
+	optionsContainer.BackgroundTransparency = 1
+	optionsContainer.ZIndex = 15
+	optionsContainer.Parent = promptFrame
+	local optGrid = Instance.new("UIGridLayout")
+	optGrid.CellSize = UDim2.fromScale(0.485, 0.46)
+	optGrid.CellPadding = UDim2.fromScale(0.01, 0.04)
+	optGrid.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	optGrid.VerticalAlignment = Enum.VerticalAlignment.Center
+	optGrid.SortOrder = Enum.SortOrder.LayoutOrder
+	optGrid.Parent = optionsContainer
+
+	self.promptFrame = promptFrame
+	self.promptHeader = promptHeader
+	self.promptQuestion = promptQuestion
+	self.promptOptionsContainer = optionsContainer
+	self.promptOptionFrames = {} :: { Frame }
+
 	-- ===== RESULTS SCREEN =====
 	local results = Instance.new("Frame")
 	results.Size = UDim2.fromScale(1, 1)
@@ -340,6 +476,14 @@ function MatchController:start()
 
 	Remotes.event("MatchEnd").OnClientEvent:Connect(function(payload)
 		self:_onMatchEnd(payload)
+	end)
+
+	Remotes.event("PromptShow").OnClientEvent:Connect(function(payload)
+		self:_onPromptShow(payload)
+	end)
+
+	Remotes.event("PromptResolve").OnClientEvent:Connect(function(payload)
+		self:_onPromptResolve(payload)
 	end)
 end
 
@@ -445,6 +589,26 @@ function MatchController:_onMatchUpdate(payload)
 		self.timerLabel.Text = string.format("%d:%02d", mins, secs)
 	end
 
+	-- Block Party HUD updates (FRIEND HP + waypoint progress + boost flag).
+	if payload.mapId == Maps.BLOCK_PARTY then
+		self.bpHUD.Visible = true
+		local hp = state.friendHealth or 0
+		local maxHp = state.friendMaxHealth or 1
+		self.friendHpFill.Size = UDim2.fromScale(math.clamp(hp / maxHp, 0, 1), 1)
+		self.friendHpLabel.Text = string.format("FRIEND %d/%d", math.floor(hp), math.floor(maxHp))
+		self.bpProgressLabel.Text = string.format("%d/%d  ·  %d K.O.", state.waypointIdx or 0, state.waypointTotal or 0, state.zombieKills or 0)
+		if state.boostActive then
+			self.friendHpFill.BackgroundColor3 = Color3.fromRGB(255, 220, 80)
+		else
+			self.friendHpFill.BackgroundColor3 = Color3.fromRGB(255, 130, 200)
+		end
+		-- Hide tower-specific UI in BP.
+		self.padFill.Parent.Visible = false
+	else
+		self.bpHUD.Visible = false
+		self.padFill.Parent.Visible = true
+	end
+
 	-- Pad fill (Tower-specific but harmless when state.leaderboard is missing).
 	local leaderboard = state.leaderboard
 	local target = state.padHoldTarget or 10
@@ -493,13 +657,106 @@ function MatchController:_onMatchUpdate(payload)
 	end
 end
 
+local PAD_COLORS_RGB = {
+	Color3.fromRGB(255, 90, 110),
+	Color3.fromRGB(80, 200, 255),
+	Color3.fromRGB(255, 220, 80),
+	Color3.fromRGB(180, 130, 255),
+}
+
+function MatchController:_onPromptShow(payload)
+	-- Build option cards into the prompt frame.
+	for _, child in self.promptOptionsContainer:GetChildren() do
+		if child:IsA("Frame") then
+			child:Destroy()
+		end
+	end
+	self.promptOptionFrames = {}
+
+	self.promptQuestion.Text = payload.question or ""
+
+	for i = 1, 4 do
+		local option = (payload.options or {})[i]
+		local card = Instance.new("Frame")
+		card.BackgroundColor3 = PAD_COLORS_RGB[i]
+		card.BorderSizePixel = 0
+		card.LayoutOrder = i
+		card.ZIndex = 16
+		card.Parent = self.promptOptionsContainer
+		local cc = Instance.new("UICorner")
+		cc.CornerRadius = UDim.new(0, 8)
+		cc.Parent = card
+		local cs = Instance.new("UIStroke")
+		cs.Color = Color3.fromRGB(20, 18, 32)
+		cs.Thickness = 2
+		cs.Parent = card
+
+		local letter = Instance.new("TextLabel")
+		letter.AnchorPoint = Vector2.new(0, 0.5)
+		letter.BackgroundTransparency = 1
+		letter.Position = UDim2.fromScale(0.04, 0.5)
+		letter.Size = UDim2.fromScale(0.18, 0.8)
+		letter.Text = string.char(string.byte("A") + i - 1)
+		letter.TextColor3 = Color3.fromRGB(20, 18, 32)
+		letter.TextScaled = true
+		letter.Font = Enum.Font.LuckiestGuy
+		letter.ZIndex = 17
+		letter.Parent = card
+
+		local text = Instance.new("TextLabel")
+		text.AnchorPoint = Vector2.new(1, 0.5)
+		text.BackgroundTransparency = 1
+		text.Position = UDim2.fromScale(0.98, 0.5)
+		text.Size = UDim2.fromScale(0.78, 0.85)
+		text.Text = option and option.text or "—"
+		text.TextColor3 = Color3.fromRGB(20, 18, 32)
+		text.TextScaled = true
+		text.TextWrapped = true
+		text.Font = Enum.Font.GothamBold
+		text.TextXAlignment = Enum.TextXAlignment.Left
+		text.ZIndex = 17
+		text.Parent = card
+
+		table.insert(self.promptOptionFrames, card)
+	end
+
+	self.promptFrame.Visible = true
+	self.promptFrame.BackgroundTransparency = 1
+	TweenService:Create(self.promptFrame, TweenInfo.new(0.25), { BackgroundTransparency = 0.1 }):Play()
+end
+
+function MatchController:_onPromptResolve(payload)
+	-- Highlight the winning option, then hide.
+	local winningIdx = payload.winningIndex
+	for i, card in self.promptOptionFrames do
+		if i == winningIdx then
+			card.BackgroundColor3 = payload.wasGood and Color3.fromRGB(80, 230, 120) or Color3.fromRGB(230, 60, 80)
+		else
+			card.BackgroundColor3 = card.BackgroundColor3:Lerp(Color3.fromRGB(60, 60, 80), 0.6)
+		end
+	end
+	self.promptHeader.Text = payload.wasGood and "GOOD CALL · FRIEND BOOSTED" or "BAD CALL · TAKE THE HIT"
+	self.promptHeader.TextColor3 = payload.wasGood and Color3.fromRGB(80, 230, 120) or Color3.fromRGB(230, 80, 80)
+
+	task.delay(2.5, function()
+		TweenService:Create(self.promptFrame, TweenInfo.new(0.25), { BackgroundTransparency = 1 }):Play()
+		task.delay(0.3, function()
+			self.promptFrame.Visible = false
+			self.promptHeader.Text = "VOTE NOW · STAND ON A PAD"
+			self.promptHeader.TextColor3 = Color3.fromRGB(255, 220, 80)
+		end)
+	end)
+end
+
 function MatchController:_onMatchEnd(payload)
 	self._currentMapId = nil
 	self._weapon:setEnabled(false)
 	self._hud:setInMatch(false)
 
-	-- Drop match HUD.
+	-- Drop match HUD + any lingering BP prompt UI.
 	self.matchHUD.Visible = false
+	self.bpHUD.Visible = false
+	self.promptFrame.Visible = false
 
 	-- Show results.
 	self.resultsOverlay.Visible = true

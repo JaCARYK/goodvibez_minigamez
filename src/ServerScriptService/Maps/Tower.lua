@@ -12,7 +12,9 @@ local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfi
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Maps = require(Shared:WaitForChild("Constants"):WaitForChild("Maps"))
 
-local Tower = {}
+local Tower = {
+	matchSeconds = GameConfig.TOWER_MATCH_SECONDS,
+}
 
 local _state = {
 	active = false,
@@ -246,18 +248,6 @@ function Tower.start(players: { Player }, ctx)
 	wireFallCatcher(ctx)
 	startHazardLoop(ctx)
 	startUpdateLoop(ctx)
-
-	Remotes.event("MatchStart"):FireAllClients({
-		mapId = Maps.TOWER,
-		title = "DOOMSCROLL TOWER",
-		subtitle = "FREE-FOR-ALL · CLIMB TO TOUCH GRASS",
-		theme = "DIGITAL WELLBEING",
-		startingAt = os.time(),
-		endsAt = _state.endsAt,
-		state = {
-			padHoldTarget = GameConfig.TOWER_PAD_HOLD_SECONDS,
-		},
-	})
 end
 
 function Tower.stop()

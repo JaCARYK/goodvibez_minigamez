@@ -80,6 +80,8 @@ function MatchService:start(mapId: string, players: { Player })
 	self._currentEnded = false
 
 	local meta = Maps.META[mapId]
+	local matchSeconds = registered.module.matchSeconds or 180
+	local startingAt = os.time() + GameConfig.QUEUE_COUNTDOWN_SECONDS
 
 	-- Countdown phase: snap players to map spawn + freeze them with a heads-up.
 	for _, player in players do
@@ -93,8 +95,8 @@ function MatchService:start(mapId: string, players: { Player })
 		title = meta.title,
 		subtitle = meta.subtitle,
 		theme = meta.theme,
-		startingAt = os.time() + GameConfig.QUEUE_COUNTDOWN_SECONDS,
-		endsAt = nil,
+		startingAt = startingAt,
+		endsAt = startingAt + matchSeconds,
 	})
 
 	task.wait(GameConfig.QUEUE_COUNTDOWN_SECONDS)

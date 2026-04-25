@@ -1,0 +1,27 @@
+# Rojo build artifacts
+*.rbxl
+*.rbxlx
+*.bak
+build-ci.rbxlx
+
+# Rojo-generated sourcemap
+sourcemap.json
+
+# OS / editor cruft
+.DS_Store
+.idea/
+
+# VS Code — share settings + extensions, ignore everything else
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# Local Rokit binaries
+.rokit/
+
+# Local secrets
+.env
+.env.local
+
+# Claude Code per-project state
+.claude/

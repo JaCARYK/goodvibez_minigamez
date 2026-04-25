@@ -1,0 +1,45 @@
+{
+	"[lua]": {
+		"editor.defaultFormatter": "JohnnyMorganz.stylua",
+		"editor.formatOnSave": true
+	},
+	"[luau]": {
+		"editor.defaultFormatter": "JohnnyMorganz.stylua",
+		"editor.formatOnSave": true
+	},
+	"workbench.editor.customLabels.patterns": {
+		"**/init.lua": "${dirname} (${filename}.${extname})",
+		"**/init.luau": "${dirname} (${filename}.${extname})"
+	},
+
+	"files.associations": {
+		"*.lua": "luau"
+	},
+
+	"Lua.diagnostics.enable": false,
+
+	"luau-lsp.sourcemap.enabled": true,
+	"luau-lsp.sourcemap.autogenerate": true,
+	"luau-lsp.sourcemap.rojoProjectFile": "default.project.json",
+	"luau-lsp.types.roblox": true,
+	"luau-lsp.fflags.enableByDefault": true,
+
+	"files.exclude": {
+		"**/.git": true,
+		"**/.DS_Store": true,
+		"**/.claude": true,
+		"**/*.rbxlx": true,
+		"**/*.rbxl": true,
+		"**/*.bak": true,
+		"**/sourcemap.json": true
+	},
+	"search.exclude": {
+		"**/.claude": true,
+		"**/*.rbxlx": true,
+		"**/*.rbxl": true,
+		"**/sourcemap.json": true
+	},
+	"files.watcherExclude": {
+		"**/.claude/**": true
+	}
+}

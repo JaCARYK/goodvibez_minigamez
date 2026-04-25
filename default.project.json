@@ -1,0 +1,58 @@
+{
+	"name": "TOUCHGRASS",
+	"tree": {
+		"$className": "DataModel",
+		"ReplicatedStorage": {
+			"$className": "ReplicatedStorage",
+			"Shared": {
+				"$path": "src/ReplicatedStorage/Shared"
+			}
+		},
+		"ServerScriptService": {
+			"$className": "ServerScriptService",
+			"$path": "src/ServerScriptService"
+		},
+		"StarterPlayer": {
+			"$className": "StarterPlayer",
+			"StarterPlayerScripts": {
+				"$className": "StarterPlayerScripts",
+				"$path": "src/StarterPlayer/StarterPlayerScripts"
+			}
+		},
+		"Workspace": {
+			"$className": "Workspace",
+			"$properties": {
+				"FilteringEnabled": true,
+				"Gravity": 196.2,
+				"FallenPartsDestroyHeight": -2000
+			}
+		},
+		"Lighting": {
+			"$className": "Lighting",
+			"$properties": {
+				"Ambient": [0.18, 0.16, 0.22],
+				"OutdoorAmbient": [0.4, 0.4, 0.5],
+				"Brightness": 2.5,
+				"ClockTime": 16,
+				"FogColor": [0.5, 0.4, 0.6],
+				"FogEnd": 1500,
+				"FogStart": 400,
+				"GlobalShadows": true,
+				"EnvironmentDiffuseScale": 0.5,
+				"EnvironmentSpecularScale": 0.5
+			}
+		},
+		"SoundService": {
+			"$className": "SoundService",
+			"$properties": {
+				"RespectFilteringEnabled": true
+			}
+		},
+		"Players": {
+			"$className": "Players",
+			"$properties": {
+				"CharacterAutoLoads": true
+			}
+		}
+	}
+}

@@ -19,7 +19,12 @@ function CombatService.new()
 	self._eligible = {} :: { [Player]: boolean } -- which players are allowed to fire (in match)
 	self._teams = {} :: { [Player]: string } -- optional team tag per player
 	self._modeId = nil :: string?
+	self._onFireHandler = nil :: ((Player, Instance?, Vector3, string?) -> ())?
 	return self
+end
+
+function CombatService:setOnFireHandler(handler: ((Player, Instance?, Vector3, string?) -> ())?)
+	self._onFireHandler = handler
 end
 
 function CombatService:start()
@@ -127,6 +132,11 @@ function CombatService:_handleFire(player: Player, originPos: Vector3, direction
 		color = damageColor,
 		shooter = player.UserId,
 	})
+
+	-- Fire mode-specific hook (lets Feed map paint tiles, etc.).
+	if self._onFireHandler then
+		pcall(self._onFireHandler, player, hitInstance, hitPos, self._teams[player])
+	end
 end
 
 function CombatService:_applyKnockback(model: Model, direction: Vector3)

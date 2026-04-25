@@ -15,6 +15,7 @@ local MapBuilders = ServerScriptService:WaitForChild("MapBuilders")
 local HubBuilder = require(MapBuilders:WaitForChild("Hub"))
 local TowerBuilder = require(MapBuilders:WaitForChild("Tower"))
 local BlockPartyBuilder = require(MapBuilders:WaitForChild("BlockParty"))
+local FeedBuilder = require(MapBuilders:WaitForChild("Feed"))
 
 local Services = ServerScriptService:WaitForChild("Services")
 local CombatService = require(Services:WaitForChild("CombatService"))
@@ -25,6 +26,7 @@ local HubService = require(Services:WaitForChild("HubService"))
 local MapsFolder = ServerScriptService:WaitForChild("Maps")
 local TowerMap = require(MapsFolder:WaitForChild("Tower"))
 local BlockPartyMap = require(MapsFolder:WaitForChild("BlockParty"))
+local FeedMap = require(MapsFolder:WaitForChild("Feed"))
 
 -- Build world geometry.
 local mapsFolder = Instance.new("Folder")
@@ -34,6 +36,7 @@ mapsFolder.Parent = workspace
 local hubRefs = HubBuilder.build(mapsFolder)
 local towerRefs = TowerBuilder.build(mapsFolder)
 local blockPartyRefs = BlockPartyBuilder.build(mapsFolder)
+local feedRefs = FeedBuilder.build(mapsFolder)
 
 -- Boot services.
 local combat = CombatService.new()
@@ -42,6 +45,7 @@ local match = MatchService.new(combat, score)
 match:setHubSpawn(hubRefs.spawnCFrame)
 match:registerMap(Maps.TOWER, TowerMap, towerRefs)
 match:registerMap(Maps.BLOCK_PARTY, BlockPartyMap, blockPartyRefs)
+match:registerMap(Maps.FEED, FeedMap, feedRefs)
 
 local hub = HubService.new(match, hubRefs)
 

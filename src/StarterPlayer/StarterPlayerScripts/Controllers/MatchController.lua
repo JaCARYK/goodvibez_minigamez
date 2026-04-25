@@ -317,6 +317,72 @@ function MatchController:_buildUI()
 	self.friendHpLabel = friendHpLabel
 	self.bpProgressLabel = progressLabel
 
+	-- ===== FEED HUD (team paint score bar) =====
+	local feedHUD = Instance.new("Frame")
+	feedHUD.AnchorPoint = Vector2.new(0.5, 0)
+	feedHUD.Position = UDim2.fromScale(0.5, 0.16)
+	feedHUD.Size = UDim2.fromScale(0.55, 0.05)
+	feedHUD.BackgroundColor3 = Color3.fromRGB(20, 18, 32)
+	feedHUD.BorderSizePixel = 0
+	feedHUD.Visible = false
+	feedHUD.ZIndex = 11
+	feedHUD.Parent = matchHUD
+	local feedCorner = Instance.new("UICorner")
+	feedCorner.CornerRadius = UDim.new(0, 6)
+	feedCorner.Parent = feedHUD
+
+	local truthFill = Instance.new("Frame")
+	truthFill.AnchorPoint = Vector2.new(0, 0.5)
+	truthFill.Position = UDim2.fromScale(0, 0.5)
+	truthFill.Size = UDim2.fromScale(0.5, 1)
+	truthFill.BackgroundColor3 = Color3.fromRGB(80, 200, 255)
+	truthFill.BorderSizePixel = 0
+	truthFill.ZIndex = 12
+	truthFill.Parent = feedHUD
+
+	local hypeFill = Instance.new("Frame")
+	hypeFill.AnchorPoint = Vector2.new(1, 0.5)
+	hypeFill.Position = UDim2.fromScale(1, 0.5)
+	hypeFill.Size = UDim2.fromScale(0.5, 1)
+	hypeFill.BackgroundColor3 = Color3.fromRGB(255, 90, 200)
+	hypeFill.BorderSizePixel = 0
+	hypeFill.ZIndex = 12
+	hypeFill.Parent = feedHUD
+
+	local truthLabel = Instance.new("TextLabel")
+	truthLabel.AnchorPoint = Vector2.new(0, 0.5)
+	truthLabel.Position = UDim2.fromScale(0.02, 0.5)
+	truthLabel.Size = UDim2.fromScale(0.4, 0.85)
+	truthLabel.BackgroundTransparency = 1
+	truthLabel.Text = "TRUTH 0%"
+	truthLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+	truthLabel.TextScaled = true
+	truthLabel.Font = Enum.Font.LuckiestGuy
+	truthLabel.TextStrokeTransparency = 0
+	truthLabel.TextXAlignment = Enum.TextXAlignment.Left
+	truthLabel.ZIndex = 13
+	truthLabel.Parent = feedHUD
+
+	local hypeLabel = Instance.new("TextLabel")
+	hypeLabel.AnchorPoint = Vector2.new(1, 0.5)
+	hypeLabel.Position = UDim2.fromScale(0.98, 0.5)
+	hypeLabel.Size = UDim2.fromScale(0.4, 0.85)
+	hypeLabel.BackgroundTransparency = 1
+	hypeLabel.Text = "0% HYPE"
+	hypeLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+	hypeLabel.TextScaled = true
+	hypeLabel.Font = Enum.Font.LuckiestGuy
+	hypeLabel.TextStrokeTransparency = 0
+	hypeLabel.TextXAlignment = Enum.TextXAlignment.Right
+	hypeLabel.ZIndex = 13
+	hypeLabel.Parent = feedHUD
+
+	self.feedHUD = feedHUD
+	self.feedTruthFill = truthFill
+	self.feedHypeFill = hypeFill
+	self.feedTruthLabel = truthLabel
+	self.feedHypeLabel = hypeLabel
+
 	-- ===== PROMPT BANNER (Block Party voting) =====
 	local promptFrame = Instance.new("Frame")
 	promptFrame.AnchorPoint = Vector2.new(0.5, 0)
@@ -589,24 +655,40 @@ function MatchController:_onMatchUpdate(payload)
 		self.timerLabel.Text = string.format("%d:%02d", mins, secs)
 	end
 
+	-- Per-map HUD swap.
+	local mapId = payload.mapId
+	self.bpHUD.Visible = mapId == Maps.BLOCK_PARTY
+	self.feedHUD.Visible = mapId == Maps.FEED
+	self.padFill.Parent.Visible = mapId == Maps.TOWER
+
 	-- Block Party HUD updates (FRIEND HP + waypoint progress + boost flag).
-	if payload.mapId == Maps.BLOCK_PARTY then
-		self.bpHUD.Visible = true
+	if mapId == Maps.BLOCK_PARTY then
 		local hp = state.friendHealth or 0
 		local maxHp = state.friendMaxHealth or 1
 		self.friendHpFill.Size = UDim2.fromScale(math.clamp(hp / maxHp, 0, 1), 1)
 		self.friendHpLabel.Text = string.format("FRIEND %d/%d", math.floor(hp), math.floor(maxHp))
-		self.bpProgressLabel.Text = string.format("%d/%d  ·  %d K.O.", state.waypointIdx or 0, state.waypointTotal or 0, state.zombieKills or 0)
+		self.bpProgressLabel.Text = string.format(
+			"%d/%d  ·  %d K.O.",
+			state.waypointIdx or 0,
+			state.waypointTotal or 0,
+			state.zombieKills or 0
+		)
 		if state.boostActive then
 			self.friendHpFill.BackgroundColor3 = Color3.fromRGB(255, 220, 80)
 		else
 			self.friendHpFill.BackgroundColor3 = Color3.fromRGB(255, 130, 200)
 		end
-		-- Hide tower-specific UI in BP.
-		self.padFill.Parent.Visible = false
-	else
-		self.bpHUD.Visible = false
-		self.padFill.Parent.Visible = true
+	end
+
+	-- Feed HUD updates (team paint percentages).
+	if mapId == Maps.FEED then
+		local total = math.max(1, state.total or 1)
+		local truthPct = (state.truth or 0) / total
+		local hypePct = (state.hype or 0) / total
+		self.feedTruthFill.Size = UDim2.fromScale(math.clamp(truthPct, 0, 1), 1)
+		self.feedHypeFill.Size = UDim2.fromScale(math.clamp(hypePct, 0, 1), 1)
+		self.feedTruthLabel.Text = string.format("TRUTH %d%%", math.floor(truthPct * 100))
+		self.feedHypeLabel.Text = string.format("%d%% HYPE", math.floor(hypePct * 100))
 	end
 
 	-- Pad fill (Tower-specific but harmless when state.leaderboard is missing).
@@ -753,9 +835,10 @@ function MatchController:_onMatchEnd(payload)
 	self._weapon:setEnabled(false)
 	self._hud:setInMatch(false)
 
-	-- Drop match HUD + any lingering BP prompt UI.
+	-- Drop match HUD + any lingering map-specific UI.
 	self.matchHUD.Visible = false
 	self.bpHUD.Visible = false
+	self.feedHUD.Visible = false
 	self.promptFrame.Visible = false
 
 	-- Show results.

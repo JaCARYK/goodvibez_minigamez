@@ -116,7 +116,8 @@ function CombatService:_handleFire(player: Player, originPos: Vector3, direction
 				hum:TakeDamage(GameConfig.SPLAT_GUN_DAMAGE)
 				self:_applyKnockback(model, dir.Unit)
 				if hitPlayer then
-					Remotes.event("DamageDealt"):FireClient(player, hitPlayer.Name, hitPlayer.UserId)
+					Remotes.event("DamageDealt")
+						:FireClient(player, hitPlayer.Name, hitPlayer.UserId)
 				else
 					-- NPC kill — hit feedback for the shooter regardless.
 					Remotes.event("DamageDealt"):FireClient(player, model.Name, 0)

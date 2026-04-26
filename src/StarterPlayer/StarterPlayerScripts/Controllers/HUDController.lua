@@ -3,6 +3,7 @@
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 
 local HUDController = {}
 HUDController.__index = HUDController
@@ -26,49 +27,6 @@ function HUDController:_buildUI()
 	gui.DisplayOrder = 5
 	gui.Parent = localPlayer:WaitForChild("PlayerGui")
 	self.gui = gui
-
-	-- ===== HEALTH BAR (bottom-left) =====
-	local healthFrame = Instance.new("Frame")
-	healthFrame.Name = "Health"
-	healthFrame.AnchorPoint = Vector2.new(0, 1)
-	healthFrame.Position = UDim2.fromScale(0.02, 0.96)
-	healthFrame.Size = UDim2.fromScale(0.22, 0.04)
-	healthFrame.BackgroundColor3 = Color3.fromRGB(20, 18, 32)
-	healthFrame.BorderSizePixel = 0
-	healthFrame.ZIndex = 5
-	healthFrame.Parent = gui
-	local hcorner = Instance.new("UICorner")
-	hcorner.CornerRadius = UDim.new(1, 0)
-	hcorner.Parent = healthFrame
-	local hstroke = Instance.new("UIStroke")
-	hstroke.Color = Color3.fromRGB(255, 255, 255)
-	hstroke.Thickness = 2
-	hstroke.Parent = healthFrame
-
-	local healthFill = Instance.new("Frame")
-	healthFill.Name = "Fill"
-	healthFill.Size = UDim2.fromScale(1, 1)
-	healthFill.BackgroundColor3 = Color3.fromRGB(80, 220, 100)
-	healthFill.BorderSizePixel = 0
-	healthFill.ZIndex = 6
-	healthFill.Parent = healthFrame
-	local hfcorner = Instance.new("UICorner")
-	hfcorner.CornerRadius = UDim.new(1, 0)
-	hfcorner.Parent = healthFill
-
-	local healthText = Instance.new("TextLabel")
-	healthText.BackgroundTransparency = 1
-	healthText.Size = UDim2.fromScale(1, 1)
-	healthText.Text = "100"
-	healthText.TextColor3 = Color3.fromRGB(255, 255, 255)
-	healthText.TextScaled = true
-	healthText.Font = Enum.Font.LuckiestGuy
-	healthText.TextStrokeTransparency = 0
-	healthText.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
-	healthText.ZIndex = 7
-	healthText.Parent = healthFrame
-	self.healthFill = healthFill
-	self.healthText = healthText
 
 	-- ===== CROSSHAIR (center, hidden when not in match) =====
 	local crosshair = Instance.new("Frame")
@@ -123,6 +81,91 @@ function HUDController:_buildUI()
 	hitMarker.Parent = gui
 	self.hitMarker = hitMarker
 
+	-- ===== PAINT CHARGES (Feed only — bottom-center) =====
+	-- Three dots that light up with the player's team color as they pick up
+	-- paint blobs. Hidden by default; the PaintController shows + updates it
+	-- via setPaintCharges / hidePaintCharges when Feed mode is active.
+	local paintFrame = Instance.new("Frame")
+	paintFrame.Name = "PaintCharges"
+	paintFrame.AnchorPoint = Vector2.new(0.5, 1)
+	paintFrame.Position = UDim2.fromScale(0.5, 0.94)
+	paintFrame.Size = UDim2.fromOffset(220, 56)
+	paintFrame.BackgroundColor3 = Color3.fromRGB(20, 18, 32)
+	paintFrame.BackgroundTransparency = 0.25
+	paintFrame.BorderSizePixel = 0
+	paintFrame.Visible = false
+	paintFrame.ZIndex = 5
+	paintFrame.Parent = gui
+	local pcorner = Instance.new("UICorner")
+	pcorner.CornerRadius = UDim.new(0, 12)
+	pcorner.Parent = paintFrame
+	local pstroke = Instance.new("UIStroke")
+	pstroke.Color = Color3.fromRGB(255, 255, 255)
+	pstroke.Thickness = 2
+	pstroke.Parent = paintFrame
+
+	local paintLabel = Instance.new("TextLabel")
+	paintLabel.Name = "Label"
+	paintLabel.AnchorPoint = Vector2.new(0, 0.5)
+	paintLabel.Position = UDim2.new(0, 12, 0.5, 0)
+	paintLabel.Size = UDim2.fromOffset(80, 36)
+	paintLabel.BackgroundTransparency = 1
+	paintLabel.Text = "PAINT"
+	paintLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+	paintLabel.TextScaled = true
+	paintLabel.Font = Enum.Font.LuckiestGuy
+	paintLabel.TextStrokeTransparency = 0
+	paintLabel.ZIndex = 6
+	paintLabel.Parent = paintFrame
+	self.paintLabel = paintLabel
+
+	self.paintDots = {}
+	for i = 1, 3 do
+		local dot = Instance.new("Frame")
+		dot.Name = "Dot" .. i
+		dot.AnchorPoint = Vector2.new(0, 0.5)
+		dot.Position = UDim2.new(0, 100 + (i - 1) * 38, 0.5, 0)
+		dot.Size = UDim2.fromOffset(30, 30)
+		dot.BackgroundColor3 = Color3.fromRGB(80, 70, 110)
+		dot.BorderSizePixel = 0
+		dot.ZIndex = 6
+		dot.Parent = paintFrame
+		local dcorner = Instance.new("UICorner")
+		dcorner.CornerRadius = UDim.new(1, 0)
+		dcorner.Parent = dot
+		local dstroke = Instance.new("UIStroke")
+		dstroke.Color = Color3.fromRGB(255, 255, 255)
+		dstroke.Thickness = 2
+		dstroke.Parent = dot
+		self.paintDots[i] = dot
+	end
+	self.paintFrame = paintFrame
+
+	-- ===== PAINT RETICLE (Feed mobile only — small dot at screen center) =====
+	-- Mobile players have no mouse cursor + no native screen-center indicator,
+	-- so they can't tell where the camera ray is pointing for paint throws.
+	-- This dot fills that gap. Hidden by default; setPaintReticleVisible(true)
+	-- only shows it on touch-only devices so desktop isn't cluttered.
+	local paintReticle = Instance.new("Frame")
+	paintReticle.Name = "PaintReticle"
+	paintReticle.AnchorPoint = Vector2.new(0.5, 0.5)
+	paintReticle.Position = UDim2.fromScale(0.5, 0.5)
+	paintReticle.Size = UDim2.fromOffset(14, 14)
+	paintReticle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	paintReticle.BackgroundTransparency = 0.25
+	paintReticle.BorderSizePixel = 0
+	paintReticle.Visible = false
+	paintReticle.ZIndex = 6
+	paintReticle.Parent = gui
+	local prCorner = Instance.new("UICorner")
+	prCorner.CornerRadius = UDim.new(1, 0)
+	prCorner.Parent = paintReticle
+	local prStroke = Instance.new("UIStroke")
+	prStroke.Color = Color3.fromRGB(20, 30, 50)
+	prStroke.Thickness = 2
+	prStroke.Parent = paintReticle
+	self.paintReticle = paintReticle
+
 	-- ===== DAMAGE VIGNETTE (red flash when taking damage) =====
 	local vignette = Instance.new("Frame")
 	vignette.Size = UDim2.fromScale(1, 1)
@@ -135,27 +178,16 @@ function HUDController:_buildUI()
 end
 
 function HUDController:_wireCharacter()
+	-- Health-bar UI is gone (each minigame shows its own health/score in the
+	-- top-right). This hook still exists so the damage vignette flashes the
+	-- screen red when HP drops, which sells "you got hit" without needing a
+	-- persistent bar.
 	local function bind(character: Model)
 		local hum = character:FindFirstChildOfClass("Humanoid")
 		if not hum then
 			return
 		end
-		local function update()
-			local pct = hum.Health / hum.MaxHealth
-			self.healthFill.Size = UDim2.fromScale(math.max(0, pct), 1)
-			self.healthText.Text = tostring(math.floor(hum.Health))
-			if pct > 0.66 then
-				self.healthFill.BackgroundColor3 = Color3.fromRGB(80, 220, 100)
-			elseif pct > 0.33 then
-				self.healthFill.BackgroundColor3 = Color3.fromRGB(255, 220, 60)
-			else
-				self.healthFill.BackgroundColor3 = Color3.fromRGB(230, 60, 80)
-			end
-		end
-		update()
-		hum.HealthChanged:Connect(function(newHealth)
-			update()
-			-- Damage vignette flash if HP dropped.
+		hum.HealthChanged:Connect(function(_newHealth)
 			TweenService:Create(self.vignette, TweenInfo.new(0.08), { BackgroundTransparency = 0.55 }):Play()
 			task.delay(0.1, function()
 				TweenService:Create(self.vignette, TweenInfo.new(0.4), { BackgroundTransparency = 1 }):Play()
@@ -173,17 +205,50 @@ function HUDController:setInMatch(active: boolean)
 	self.crosshair.Visible = active
 end
 
+-- Show + update the paint charges display. `count` of 0 keeps the frame
+-- visible but dims all three dots (so the player can see why their click
+-- isn't doing anything and looks for a blob to pick up).
+function HUDController:setPaintCharges(count: number, max: number)
+	if not self.paintFrame then
+		return
+	end
+	self.paintFrame.Visible = true
+	local litColor = Color3.fromRGB(245, 245, 230)
+	local dimColor = Color3.fromRGB(80, 70, 110)
+	for i, dot in self.paintDots do
+		dot.BackgroundColor3 = (i <= count) and litColor or dimColor
+	end
+	if self.paintLabel then
+		self.paintLabel.Text = (count > 0) and "PAINT" or "FIND"
+	end
+end
+
+function HUDController:hidePaintCharges()
+	if self.paintFrame then
+		self.paintFrame.Visible = false
+	end
+end
+
+-- Mobile-only aim dot. Desktop already has a mouse cursor + the weapon-style
+-- crosshair shown via setInMatch, so showing another reticle there would just
+-- be visual clutter. Touch-only devices have no equivalent, so it's worth it.
+function HUDController:setPaintReticleVisible(visible: boolean)
+	if not self.paintReticle then
+		return
+	end
+	local isMobile = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	self.paintReticle.Visible = visible and isMobile
+end
+
 function HUDController:flashHitMarker()
 	self.hitMarker.TextTransparency = 0
 	self.hitMarker.Size = UDim2.fromOffset(60, 60)
 	TweenService:Create(self.hitMarker, TweenInfo.new(0.25), { TextTransparency = 1 }):Play()
-	TweenService
-		:Create(
-			self.hitMarker,
-			TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
-			{ Size = UDim2.fromOffset(80, 80) }
-		)
-		:Play()
+	TweenService:Create(
+		self.hitMarker,
+		TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+		{ Size = UDim2.fromOffset(80, 80) }
+	):Play()
 end
 
 return HUDController

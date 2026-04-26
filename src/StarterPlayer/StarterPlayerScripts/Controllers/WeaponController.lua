@@ -102,7 +102,11 @@ function WeaponController:_drawBolt(from: Vector3, to: Vector3, color: Color3)
 	bolt.CFrame = CFrame.lookAt(from + diff * 0.5, to)
 	bolt.Parent = Workspace
 
-	local tween = TweenService:Create(bolt, TweenInfo.new(0.25), { Transparency = 1, Size = Vector3.new(0.05, 0.05, distance) })
+	local tween = TweenService:Create(
+		bolt,
+		TweenInfo.new(0.25),
+		{ Transparency = 1, Size = Vector3.new(0.05, 0.05, distance) }
+	)
 	tween:Play()
 	Debris:AddItem(bolt, 0.3)
 

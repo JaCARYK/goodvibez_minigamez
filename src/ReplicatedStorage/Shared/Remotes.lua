@@ -18,15 +18,42 @@ local EVENT_NAMES = {
 	"PromptShow", -- server -> all: prompt payload
 	"PromptVote", -- client -> server: (promptId, optionIndex)
 	"PromptResolve", -- server -> all: (promptId, winningIndex, wasGood)
-	-- Bot Hunt
-	"BotHuntEvent", -- server -> client: phase / challenge / reveal envelopes
-	"BotHuntAction", -- client -> server: pick / vote envelopes
+	"PromptHint", -- server -> all: bystander hint narrows options to 2 of 4
+	"Reassure", -- client -> server: player presses E near FRIEND
+	"ReassureFx", -- server -> all: thank-you visual + per-player feedback
+	"WaveBystander", -- client -> server: player presses F near a bystander NPC
+	-- Party
+	"PartyInvite", -- client -> server: invite a target userId
+	"PartyRespond", -- client -> server: accept/decline an invite token
+	"PartyLeave", -- client -> server: leave current party
+	"PartyKick", -- client -> server: leader kicks a member by userId
+	"PartyUpdated", -- server -> player: snapshot { leaderId, members[], invites[] }
+	"PartyToast", -- server -> player: "leader queued you for X" / kicked / etc.
+	-- Party match-suggestion flow (replaces touch-to-queue)
+	"RequestEnterPortal", -- client -> server: E pressed on a portal proximity prompt
+	"PartySuggestion", -- server -> party members: active map suggestion + ready states
+	"SuggestionRespond", -- client -> server: accept (ready) / decline a pending suggestion
+	-- Session standings + finale
+	"SessionStatsUpdated", -- server -> all: cross-match leaderboard snapshot
+	"ChampionScreen", -- server -> player: end-of-session certificate payload
+	-- Feed (paint throw + slide)
+	"PaintThrow", -- client -> server: targetPos: Vector3 — request to throw paint at the world point under the camera reticle
+	"PaintThrowFx", -- server -> all: { from, to, color } — render arcing paint blob VFX
+	"PaintSlide", -- client -> server: () — request the slide ability (server validates cooldown + boosts WalkSpeed)
+	"PaintSprint", -- client -> server: (isOn: boolean) — hold-Shift sprint state, server applies WalkSpeed boost while on
+	"PaintCharges", -- server -> player: { count, max } — paint-charge UI sync
+	-- Tower
+	"TowerLevelUp", -- server -> player: per-floor first-entry "good job" toast
+	"TowerMusicZone", -- server -> player: { zone = "tower" | "grass" } — switches Tower music on GRASS entry / fall-back
+	"NotificationEngage", -- server -> player: NOTIFICATIONS banner stops the player, prompts press [E]
+	"NotificationDismiss", -- client -> server: player pressed E to dismiss the active notification
 	-- General client signals
 	"RequestRespawn", -- client -> server (post-knockout)
 }
 
 local FUNC_NAMES = {
 	"GetHighScores", -- client -> server: returns { [mapId] = score }
+	"GetNearbyPlayers", -- client -> server: { { userId, name, displayName } } within hub radius
 }
 
 local Remotes = {}

@@ -42,27 +42,53 @@ local SAMPLE_POSTS = {
 	"new study: study itself is misinformation",
 }
 
+local WALL_HEIGHT = 3
+local ENTRY_GAP_WIDTH = 24
+local TRUTH_WALL_COLOR = Color3.fromRGB(80, 200, 255)
+local HYPE_WALL_COLOR = Color3.fromRGB(255, 90, 200)
+
 local function buildFloor(parent: Folder, gridOrigin: Vector3, tiles: { Part })
-	-- Border wall to mark the arena edges (visual only, players can step in).
+	-- Border wall — short enough to read as a boundary but easy to step over.
+	-- North + south runs are continuous; east + west (team sides) are split
+	-- with a center gap so each spawn can walk straight in. Each team-side
+	-- wall is tinted that team's color so the entry reads at a glance.
 	local borderColor = Color3.fromRGB(60, 50, 80)
 	for _, side in { -1, 1 } do
 		Common.makePlatform(
 			parent,
-			CFrame.new(ORIGIN + Vector3.new(side * (ARENA_SIZE / 2 + 1), 4, 0)),
-			Vector3.new(2, 8, ARENA_SIZE),
-			borderColor,
-			Enum.Material.Neon
-		)
-		Common.makePlatform(
-			parent,
-			CFrame.new(ORIGIN + Vector3.new(0, 4, side * (ARENA_SIZE / 2 + 1))),
-			Vector3.new(ARENA_SIZE, 8, 2),
+			CFrame.new(ORIGIN + Vector3.new(0, WALL_HEIGHT / 2, side * (ARENA_SIZE / 2 + 1))),
+			Vector3.new(ARENA_SIZE, WALL_HEIGHT, 2),
 			borderColor,
 			Enum.Material.Neon
 		)
 	end
+	local segLen = (ARENA_SIZE - ENTRY_GAP_WIDTH) / 2
+	local segCenterOffset = ENTRY_GAP_WIDTH / 2 + segLen / 2
+	for _, side in { -1, 1 } do
+		local color = (side == -1) and TRUTH_WALL_COLOR or HYPE_WALL_COLOR
+		for _, zSign in { -1, 1 } do
+			Common.makePlatform(
+				parent,
+				CFrame.new(
+					ORIGIN
+						+ Vector3.new(
+							side * (ARENA_SIZE / 2 + 1),
+							WALL_HEIGHT / 2,
+							zSign * segCenterOffset
+						)
+				),
+				Vector3.new(2, WALL_HEIGHT, segLen),
+				color,
+				Enum.Material.Neon
+			)
+		end
+	end
 
-	-- Tile grid.
+	-- Tile grid. Each tile carries a hidden SurfaceGui label on its top face;
+	-- the Feed service flips it on with a misinformation blurb when HYPE
+	-- paints the tile, and briefly with a "TRUTH REESTABLISHED"-style flash
+	-- when TRUTH overwrites a HYPE tile. Hidden by default so neutral floors
+	-- read as a clean grid.
 	for r = 1, GRID_SIZE do
 		for c = 1, GRID_SIZE do
 			local cx = gridOrigin.X + (c - 1) * TILE_SIZE + TILE_SIZE / 2
@@ -81,6 +107,32 @@ local function buildFloor(parent: Folder, gridOrigin: Vector3, tiles: { Part })
 			tile:SetAttribute("Paintable", true)
 			tile:SetAttribute("Team", "Neutral")
 			tile:SetAttribute("LastPaintedAt", 0)
+
+			local sg = Instance.new("SurfaceGui")
+			sg.Name = "TileLabel"
+			sg.Adornee = tile
+			sg.Face = Enum.NormalId.Top
+			sg.LightInfluence = 0
+			sg.PixelsPerStud = 50
+			sg.AlwaysOnTop = false
+			sg.Enabled = false
+			sg.Parent = tile
+
+			local lbl = Instance.new("TextLabel")
+			lbl.Name = "Text"
+			lbl.AnchorPoint = Vector2.new(0.5, 0.5)
+			lbl.Position = UDim2.fromScale(0.5, 0.5)
+			lbl.Size = UDim2.fromScale(0.92, 0.92)
+			lbl.BackgroundTransparency = 1
+			lbl.Text = ""
+			lbl.TextColor3 = Color3.fromRGB(40, 30, 0)
+			lbl.TextScaled = true
+			lbl.TextWrapped = true
+			lbl.Font = Enum.Font.LuckiestGuy
+			lbl.TextStrokeTransparency = 0.4
+			lbl.TextStrokeColor3 = Color3.fromRGB(255, 255, 255)
+			lbl.Parent = sg
+
 			table.insert(tiles, tile)
 		end
 	end
@@ -131,10 +183,12 @@ local function buildPostWalls(parent: Folder)
 end
 
 local function buildTeamSpawn(parent: Folder, basePos: Vector3, color: Color3, label: string)
+	-- Plaza top sits flush with tile top (both at y=0.5) so walking from spawn
+	-- onto the arena is a clean continuous surface — no step, no jump needed.
 	local plaza = Common.makePlatform(
 		parent,
-		CFrame.new(basePos + Vector3.new(0, 1, 0)),
-		Vector3.new(20, 2, 20),
+		CFrame.new(basePos + Vector3.new(0, 0, 0)),
+		Vector3.new(20, 1, 20),
 		color,
 		Enum.Material.Neon
 	)
@@ -155,9 +209,10 @@ function Feed.build(workspaceFolder: Folder): FeedRefs
 	buildCovers(root, covers)
 	buildPostWalls(root)
 
-	-- Team spawns on opposite sides of the arena.
-	local truthPos = ORIGIN + Vector3.new(-ARENA_SIZE * 0.5 - 20, 0, 0)
-	local hypePos = ORIGIN + Vector3.new(ARENA_SIZE * 0.5 + 20, 0, 0)
+	-- Team spawns butt up against the wall gap so the plaza right edge meets
+	-- the arena's first tile with no void between them.
+	local truthPos = ORIGIN + Vector3.new(-ARENA_SIZE * 0.5 - 10, 0, 0)
+	local hypePos = ORIGIN + Vector3.new(ARENA_SIZE * 0.5 + 10, 0, 0)
 	buildTeamSpawn(root, truthPos, Color3.fromRGB(80, 200, 255), "TRUTH SPAWN")
 	buildTeamSpawn(root, hypePos, Color3.fromRGB(255, 90, 200), "HYPE SPAWN")
 

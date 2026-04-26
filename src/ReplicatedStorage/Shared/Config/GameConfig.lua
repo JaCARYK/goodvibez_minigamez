@@ -4,7 +4,10 @@
 local GameConfig = {}
 
 -- Hub queue → match start.
-GameConfig.QUEUE_COUNTDOWN_SECONDS = 8 -- once min players queued, count down before launch
+-- 5s gives everyone time to read the per-map tutorial card MatchController
+-- shows during this window. Anything shorter and players miss the objective;
+-- anything longer and they get bored before the round even starts.
+GameConfig.QUEUE_COUNTDOWN_SECONDS = 5
 GameConfig.MATCH_RESULTS_SECONDS = 6 -- how long results screen lingers before hub return
 
 -- Combat — the universal Splat Gun.
@@ -34,9 +37,5 @@ GameConfig.BLOCK_PARTY_BAD_ANSWER_DAMAGE = 25
 GameConfig.FEED_MATCH_SECONDS = 240
 GameConfig.FEED_HYPE_PAINT_FADE_SECONDS = 25
 GameConfig.FEED_TRUTH_PAINT_FADE_SECONDS = 9999 -- effectively permanent
-
--- Bot Hunt.
-GameConfig.BOT_HUNT_MATCH_SECONDS = 300
-GameConfig.BOT_HUNT_BOTS_PER_MATCH = 2
 
 return GameConfig

@@ -43,6 +43,10 @@ function Common.newBillboard(adornee: BasePart, text: string, size: UDim2?, heig
 	bg.Adornee = adornee
 	bg.Size = size or UDim2.new(0, 240, 0, 60)
 	bg.AlwaysOnTop = true
+	-- Cull labels at zone boundaries so the lobby's text doesn't bleed into
+	-- Block Party's view (zones are ~2000 studs apart; 650 keeps a single
+	-- zone fully visible with a healthy margin to the next).
+	bg.MaxDistance = 650
 	bg.StudsOffsetWorldSpace = Vector3.new(0, height or 4, 0)
 	bg.Parent = adornee
 
@@ -91,10 +95,23 @@ function Common.makeColumn(
 	thickness: number,
 	color: Color3
 ): Part
-	return Common.makePlatform(parent, cf, Vector3.new(thickness, height, thickness), color, Enum.Material.Slate)
+	return Common.makePlatform(
+		parent,
+		cf,
+		Vector3.new(thickness, height, thickness),
+		color,
+		Enum.Material.Slate
+	)
 end
 
-function Common.makeArch(parent: Instance, basePos: Vector3, width: number, height: number, color: Color3, mapId: string)
+function Common.makeArch(
+	parent: Instance,
+	basePos: Vector3,
+	width: number,
+	height: number,
+	color: Color3,
+	mapId: string
+)
 	local archFolder = Instance.new("Folder")
 	archFolder.Name = "Arch_" .. mapId
 	archFolder.Parent = parent

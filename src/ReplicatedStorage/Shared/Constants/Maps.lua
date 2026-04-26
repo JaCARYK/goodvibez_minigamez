@@ -8,7 +8,6 @@ Maps.HUB = "Hub"
 Maps.TOWER = "Tower"
 Maps.BLOCK_PARTY = "BlockParty"
 Maps.FEED = "Feed"
-Maps.BOT_HUNT = "BotHunt"
 
 -- Display metadata for the hub portals + results screens.
 Maps.META = {
@@ -36,16 +35,10 @@ Maps.META = {
 		theme = "MISINFORMATION",
 		blurb = "Paint the world cyan or magenta. Hype paint fades. Truth paint stays.",
 		color = Color3.fromRGB(80, 200, 255),
+		-- Two-team paint territory — needs at least one player per side or the
+		-- match is meaningless. Solo entries are rejected; the player gets sent
+		-- back to the hub queue until a second joins.
 		minPlayers = 2,
-		maxPlayers = 8,
-	},
-	[Maps.BOT_HUNT] = {
-		title = "BOT HUNT",
-		subtitle = "8P SOCIAL DEDUCTION",
-		theme = "AI LITERACY",
-		blurb = "Two of you are secretly bots. Mingle, investigate, vote.",
-		color = Color3.fromRGB(255, 200, 80),
-		minPlayers = 3,
 		maxPlayers = 8,
 	},
 }
@@ -57,9 +50,8 @@ Maps.ZONE_ORIGINS = {
 	[Maps.TOWER] = Vector3.new(2000, 0, 0),
 	[Maps.BLOCK_PARTY] = Vector3.new(-2000, 0, 0),
 	[Maps.FEED] = Vector3.new(0, 0, 2000),
-	[Maps.BOT_HUNT] = Vector3.new(0, 0, -2000),
 }
 
-Maps.ALL = { Maps.TOWER, Maps.BLOCK_PARTY, Maps.FEED, Maps.BOT_HUNT }
+Maps.ALL = { Maps.TOWER, Maps.BLOCK_PARTY, Maps.FEED }
 
 return Maps
